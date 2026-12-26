@@ -4,7 +4,7 @@ import fs from 'fs'; import path from 'path'; import http from 'http'; import os
 import { checkSkin, kind, NAME } from './schema.mjs';
 
 const env = process.env, API = env.API || 'https://api.github.com', RAW = env.RAW || 'https://raw.githubusercontent.com', ROOT = env.ROOT || path.join(import.meta.dirname, '..'), HOME = env.GITHUB_REPOSITORY || 'hertn/skinny-launcher-skins';
-const MOST = 25 << 20, FILES = 200, EACH = 20, LIST = path.join(ROOT, 'docs/skins.json');
+const COUNTER = env.COUNTER || 'https://hertn.goatcounter.com', MOST = 25 << 20, FILES = 200, EACH = 20, LIST = path.join(ROOT, 'docs/skins.json');
 const nap = ms => new Promise(r => setTimeout(r, ms));
 /** The maker's mistake, with an answer for them. Any other error is ours or GitHub's and changes nothing. */
 class Refused extends Error {}
@@ -28,6 +28,10 @@ export function readLink(text) {
   return { repo: m[1] + '/' + m[2], branch: m[3] || '', path: folder };
 }
 
+/** From the form: up to 5 plain words. GitHub writes "_No response_" when it is left empty. */
+export const readKeywords = body => { const line = /### Keywords\s+([^\n]*)/.exec(body)?.[1] || ''; return /^(_No response_|###)/.test(line) ? [] : [...new Set(line.toLowerCase().split(',').map(w => w.replace(/[^\p{L}\p{N} :-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim()).filter(Boolean))].slice(0, 5); };
+/** What the skin itself tells, so that filters work without any keywords. */
+const traits = s => [s.apps.layout, s.screen === '4:3' && '4:3', (s.apps.pixels || s.background.scene) && 'pixel art', s.background.videos?.length && 'video', s.sounds && 'sounds', s.icons && 'app icons'].filter(Boolean);
 const blocked = () => fs.readFileSync(path.join(ROOT, 'blocked.txt'), 'utf8').split('\n').map(l => l.replace(/#.*/, '').trim().toLowerCase()).filter(Boolean);
 const isBlocked = (repo, list = blocked()) => list.includes(repo.toLowerCase()) || list.includes(repo.split('/')[0].toLowerCase());
 
@@ -35,7 +39,7 @@ const isBlocked = (repo, list = blocked()) => list.includes(repo.toLowerCase()) 
 export async function inspect({ repo, branch, path: folder }, known) {
   const about = await api('/repos/' + repo); if (about.private) throw new Gone('That repository is not public.');
   const real = about.full_name, on = branch || about.default_branch; if (isBlocked(real)) refuse('This skin or account is not allowed in the library.');
-  const commit = await api(`/repos/${real}/commits/${encodeURIComponent(on)}`); if (known && known.sha === commit.sha) return known;
+  const commit = await api(`/repos/${real}/commits/${encodeURIComponent(on)}`); if (known?.traits && known.sha === commit.sha) return known;
   const top = await api(`/repos/${real}/git/trees/${commit.sha}${folder ? '?recursive=1' : ''}`), lead = folder ? folder + '/' : '';
   const inside = top.tree.filter(t => t.path.startsWith(lead) && !t.path.slice(lead.length).includes('/')).map(t => ({ ...t, name: t.path.slice(lead.length) }));
   if (!inside.some(t => t.name === 'skin.json' && t.type === 'blob')) throw new Gone(top.truncated ? 'That repository is too big to look through. Put the skin in one of its own.' : `There is no \`skin.json\` ${folder ? 'in that folder' : 'at the top of that repository. If the skin is in a folder, open the folder on GitHub and copy that address'}.`);
@@ -51,7 +55,7 @@ export async function inspect({ repo, branch, path: folder }, known) {
   if (names.length > FILES) refuse(`The skin has more than ${FILES} files.`);
   if (names.reduce((n, f) => n + (inside.find(t => t.name === f)?.size || 0), 0) > MOST) refuse('The skin is bigger than 25 MB.');
   let size = text.length; for (const f of names.slice(1)) { const b = await get(f); size += b.length; const wanted = found.files.get(f), is = kind(b); if (wanted ? is !== wanted : b.includes(0)) refuse(wanted ? `"${f}" should be a ${wanted}, but it is ${is === 'unknown' ? 'something else' : 'a ' + is}.` : `"${f}" is not a text file.`); }
-  return Object.assign(entry, { name: found.skin.name.trim(), files: names, size });
+  return Object.assign(entry, { name: found.skin.name.trim(), files: names, size, traits: traits(found.skin) });
 }
 
 /** The preview: the skin drawn by the same code as the try-on page. A picture or font that does not open is found here. */
@@ -75,7 +79,7 @@ function save(list) {
   fs.writeFileSync(LIST, '[' + list.map(s => '\n  ' + JSON.stringify(s)).join(',') + '\n]\n'); const used = new Set(list.map(s => s.preview)), dir = path.join(ROOT, 'docs/previews');
   for (const f of fs.readdirSync(dir)) if (f.endsWith('.jpg') && !used.has(f)) fs.rmSync(path.join(dir, f));
 }
-function put(list, entry, picture) { const file = previewOf(entry), old = list.findIndex(s => idOf(s) === idOf(entry)), done = { ...entry, preview: file, added: old < 0 ? today() : list[old].added, updated: today() }; fs.writeFileSync(path.join(ROOT, 'docs/previews', file), picture); if (old < 0) list.unshift(done); else list[old] = done; }
+function put(list, entry, picture) { const file = previewOf(entry), old = list.findIndex(s => idOf(s) === idOf(entry)), done = { ...entry, keywords: entry.keywords || list[old]?.keywords || [], preview: file, added: old < 0 ? today() : list[old].added, updated: today() }; fs.writeFileSync(path.join(ROOT, 'docs/previews', file), picture); if (old < 0) list.unshift(done); else list[old] = done; }
 function drop(list, s) { list.splice(list.indexOf(s), 1); }
 
 export async function issue() {
@@ -88,12 +92,20 @@ export async function issue() {
     // the name can differ from the link when a repository was moved to someone else
     if (owner !== issue.user.login.toLowerCase()) refuse('The repository has to be your own, on the account you are writing from.');
     if (!old && list.filter(s => s.repo.split('/')[0].toLowerCase() === owner).length >= EACH) refuse(`You have ${EACH} skins in the library already, and that is the most.`);
-    put(list, entry, await draw(entry)); save(list);
+    entry.keywords = readKeywords(body); put(list, entry, await draw(entry)); save(list);
     fs.writeFileSync(path.join(ROOT, 'answer.json'), JSON.stringify({ at, text: `Your skin is in the library: https://hertn.github.io/skinny-launcher-skins/ (it can take a few minutes to show).\n\nWhen you change it, the library follows within a day. To take it out, delete the repository or make it private.` }));
   } catch (e) { if (!(e instanceof Refused)) { await answer('Something went wrong on my side, not with your skin. Edit this issue to try again.', 'open', null); throw e; } await answer(`${e.message}\n\nFix it, then edit this issue (any change will do) and I will look again.`, 'closed', 'not_planned'); }
 }
 /** Said only after the new list is really saved. */
 export async function done() { const f = path.join(ROOT, 'answer.json'); if (!fs.existsSync(f)) return; const { at, text } = JSON.parse(fs.readFileSync(f)); await api(at + '/comments', { method: 'POST', body: JSON.stringify({ body: text }) }); await api(at, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'completed' }) }); }
+
+/** Downloads of the last 30 days and of all time, as the page counted them with GoatCounter. Without an answer the old numbers stay. */
+async function downloads(list) {
+  const file = path.join(ROOT, 'docs/downloads.json'), out = {}, from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const ask = async (s, when) => { await nap(300); const r = await fetch(`${COUNTER}/counter/${encodeURIComponent('skin-download/' + idOf(s))}.json${when}`, { signal: AbortSignal.timeout(20000) }); if (r.status === 404) return 0; if (!r.ok) throw Error(`the counter answered ${r.status}`); return Number(String((await r.json()).count).replace(/\D/g, '')) || 0; };
+  try { for (const s of list) out[idOf(s)] = [await ask(s, '?start=' + from), await ask(s, '')]; } catch (e) { console.log('no download numbers:', e.message); return; }
+  fs.writeFileSync(file, JSON.stringify(out, null, 1) + '\n');
+}
 
 export async function nightly() {
   const list = load(), no = blocked(), before = list.length; let wrong = 0, gone = 0;
@@ -104,7 +116,7 @@ export async function nightly() {
   }
   // GitHub also says "not found" when it has trouble. That must not empty the library
   if (gone > 3 && gone > before / 3) throw Error(`${gone} of ${before} skins are gone at once. Nothing was changed`);
-  save(list); fs.writeFileSync(path.join(ROOT, 'docs/checked.txt'), today().slice(0, 7) + '\n');   // changes once a month: GitHub stops the timer of a repository where nothing happens for 60 days
+  save(list); await downloads(list); fs.writeFileSync(path.join(ROOT, 'docs/checked.txt'), today().slice(0, 7) + '\n');   // changes once a month: GitHub stops the timer of a repository where nothing happens for 60 days
   if (wrong) process.exitCode = 1;
 }
 

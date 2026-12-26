@@ -11,6 +11,12 @@ body:
       placeholder: https://github.com/you/your-skin
     validations:
       required: true
+  - type: input
+    id: keywords
+    attributes:
+      label: Keywords
+      description: Optional. Up to 5, with commas, so people find your skin.
+      placeholder: retro, space, 80s
   - type: checkboxes
     id: rules
     attributes:

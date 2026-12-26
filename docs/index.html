@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://hertn.github.io/skinny-launcher-skins/">
 <meta property="og:image" content="https://hertn.github.io/skinny-launcher/banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://hertn.goatcounter.com; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <style>
 :root{
   --bg:#0c0e1c; --surface:#151930; --surface-2:#1f2547; --line:#2a3156;
@@ -75,8 +75,7 @@ header.hero{padding-top:40px}
 header.hero{padding-bottom:28px}
 section.wrap{padding-top:44px;padding-bottom:44px}
 footer.wrap{padding-top:28px;padding-bottom:44px}
-.find{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 22px;width:min(420px,100%);display:block;margin:0 auto 28px}
-.find[hidden]{display:none}
+.find{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 22px;width:min(420px,100%);display:block;margin:0}
 .find:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
 #list{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));list-style:none;margin:0;padding:0}
 #list li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
@@ -87,6 +86,14 @@ footer.wrap{padding-top:28px;padding-bottom:44px}
 #list .do{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 #list .btn{padding:0 16px;font-size:.92rem;border:0;font-family:inherit;cursor:pointer}
 #list .bad{color:var(--text-3);font-size:.85rem;align-self:center;margin-left:auto}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.sort{color:var(--text-2);display:flex;align-items:center;gap:10px}
+.sort select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.tag{font:inherit;font-size:.88rem;color:var(--text-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer}
+.tag[aria-pressed=true]{background:var(--text);color:#0c0e1c;border-color:var(--text)}
+.tag:focus-visible,.sort select:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+#list .words{color:var(--text-3);font-size:.85rem}
 #note{text-align:center;color:var(--text-2);min-height:1.6em}
 </style>
 </head>
@@ -102,7 +109,11 @@ footer.wrap{padding-top:28px;padding-bottom:44px}
     </div>
   </header>
   <div class="wrap">
-    <input class="find" id="find" type="search" placeholder="Search skins" aria-label="Search skins" hidden>
+    <div class="tools">
+      <input class="find" id="find" type="search" placeholder="Search by name, creator or keyword" aria-label="Search skins">
+      <label class="sort">Sort by <select id="sort"><option value="new">Newest</option><option value="name">Name</option></select></label>
+    </div>
+    <div class="tags" id="tags" role="group" aria-label="Filter by keyword"></div>
     <p id="note" role="status">Loading…</p>
     <ul id="list"></ul>
   </div>
