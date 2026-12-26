@@ -43,6 +43,14 @@ const traits = s => [s.apps.layout, s.screen === '4:3' && '4:3', (s.apps.pixels 
 const blocked = () => fs.readFileSync(path.join(ROOT, 'blocked.txt'), 'utf8').split('\n').map(l => l.replace(/#.*/, '').trim().toLowerCase()).filter(Boolean);
 const isBlocked = (repo, list = blocked()) => list.includes(repo.toLowerCase()) || list.includes(repo.split('/')[0].toLowerCase());
 
+const SHOT = 'screenshot.jpg';
+/** Width and height of a JPEG, or zeros when it is something else. */
+export function jpegSize(b) {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return [0, 0];
+  for (let i = 2; i + 9 < b.length && b[i] === 0xff; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(b[i + 1])) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+  return [0, 0];
+}
+
 /** Reads and checks a skin at the newest state of its branch. Gives its entry for the list. */
 export async function inspect({ repo, branch, path: folder }, known) {
   const about = await api('/repos/' + repo); if (about.private) throw new Gone('That repository is not public.');
@@ -63,6 +71,8 @@ export async function inspect({ repo, branch, path: folder }, known) {
   if (names.length > FILES) refuse(`The skin has more than ${FILES} files.`);
   if (names.reduce((n, f) => n + (inside.find(t => t.name === f)?.size || 0), 0) > MOST) refuse('The skin is bigger than 25 MB.');
   let size = text.length; for (const f of names.slice(1)) { const b = await get(f); size += b.length; const wanted = found.files.get(f), is = kind(b); if (wanted ? is !== wanted : b.includes(0)) refuse(wanted ? `"${f}" should be a ${wanted}, but it is ${is === 'unknown' ? 'something else' : 'a ' + is}.` : `"${f}" is not a text file.`); }
+  // a real picture of the skin on a TV, for the library only: it does not go into the download
+  if (inside.some(t => t.name === SHOT)) { const b = await get(SHOT), [w, h] = jpegSize(b); if (b.length > 1 << 20 || w < 960 || w > 1920 || Math.abs(w / h - 16 / 9) > .01) refuse(`"${SHOT}" should be a JPEG in the shape of a TV (16:9), 960 to 1920 dots wide and at most 1 MB.`); }
   return Object.assign(entry, { name: found.skin.name.trim(), version: found.skin.version || '', files: names, size, traits: traits(found.skin) });
 }
 
@@ -78,7 +88,9 @@ export async function draw(entry) {
     let n = 0; const waiting = new Map(); ws.onmessage = m => { const d = JSON.parse(m.data); waiting.get(d.id)?.(d.result || {}); }; const send = (method, params = {}) => new Promise((ok, no) => { const id = ++n; waiting.set(id, ok); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => no(Error('the browser took too long')), 60000).unref(); });
     await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` }); for (let i = 0; i < 50; i++) { const r = await send('Runtime.evaluate', { expression: 'typeof snapshot' }); if (r.result?.value === 'function') break; if (i === 49) throw Error('the player did not load'); await nap(100); }
     const r = await send('Runtime.evaluate', { expression: `snapshot(${JSON.stringify(base(entry))}).then(p => ({ p }), e => ({ e: String(e && e.message || e) }))`, awaitPromise: true, returnByValue: true }), v = r.result?.value;
-    if (!v?.p?.startsWith('data:image/jpeg;base64,')) refuse('A picture or font in the skin does not open' + (v?.e ? `: ${v.e.replace(/[`@<>]/g, '').slice(0, 150)}` : '') + '.'); return Buffer.from(v.p.split(',')[1], 'base64');
+    if (!v?.p?.startsWith('data:image/jpeg;base64,')) refuse('A picture or font in the skin does not open' + (v?.e ? `: ${v.e.replace(/[`@<>]/g, '').slice(0, 150)}` : '') + '.');
+    const own = await read(base(entry) + SHOT, {}, 60); if (own.ok) return Buffer.from(await own.arrayBuffer()); if (own.status !== 404) throw Error(`GitHub answered ${own.status} for a file`);   // checked in inspect, and this is the same version
+    return Buffer.from(v.p.split(',')[1], 'base64');
   } finally { chrome.kill(); server.close(); await nap(200); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 }
 

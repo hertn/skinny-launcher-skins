@@ -1,6 +1,6 @@
 // node robot/test.mjs <folder of the launcher project>. A pretend GitHub with good and bad skins; nothing goes on the internet.
 import assert from 'assert'; import fs from 'fs'; import http from 'http'; import os from 'os'; import path from 'path'; import { execFile } from 'child_process';
-import { checkSkin, SKIN } from './schema.mjs'; import { readKeywords, readLink } from './robot.mjs';
+import { checkSkin, SKIN } from './schema.mjs'; import { jpegSize, readKeywords, readLink } from './robot.mjs';
 const app = process.argv[2], skins = path.join(app, 'app/src/main/assets/skins'), read = (...p) => fs.readFileSync(path.join(...p));
 
 // the same words as the app
@@ -35,6 +35,10 @@ busy = 3; let r = await ask('Ann', 'https://github.com/ann/village'); assert.equ
 assert.equal(r.said, undefined); await run('done'); assert.match(heard[0][2].body, /in the library/); assert.equal(heard[1][2].state, 'closed');
 r = await ask('ann', 'https://github.com/ann/many/tree/main/skins/my%20arcade'); assert.equal(list().length, 2, r.said + r.out); assert.equal(list()[0].name, 'Space Arcade');
 for (const [who, link, why, ticks] of [['bob', 'https://github.com/ann/village', /your own/], ['bob', 'https://github.com/bob/fake', /should be a picture/], ['bob', 'https://github.com/bob/broken', /does not open/], ['bob', 'https://github.com/bob/typo', /clokc/], ['bob', 'https://github.com/bob/lost', /town\.png/], ['bob', 'https://github.com/bob/none', /no `skin.json`/], ['bob', 'https://github.com/bob/nothing', /cannot find/], ['eve', 'https://github.com/eve/bad', /not allowed/], ['ann', 'https://github.com/ann/village', /tick/, 2], ['ann', 'hello', /should look like/]]) { r = await ask(who, link, ticks); assert.match(r.said || r.out, why); assert.equal(r.state.state, 'closed'); assert.equal(list().length, 2); }
+// the maker's own screenshot is shown, and a wrong one is refused
+const shot = read(app, 'docs/village.jpg'); assert.deepEqual(jpegSize(shot), [1920, 1080]); assert.deepEqual(jpegSize(Buffer.from('no')), [0, 0]); repos['ann/shot'] = { ...village, 'screenshot.jpg': shot }; sha['ann/shot'] = 'd'.repeat(40);
+r = await ask('ann', 'https://github.com/ann/shot'); assert.equal(r.code, 0, r.out); assert.equal(list()[0].repo, 'ann/shot'); assert(!list()[0].files.includes('screenshot.jpg')); assert(read(ROOT, 'docs/previews', list()[0].preview).equals(shot));
+repos['ann/shot']['screenshot.jpg'] = village['sky.png']; r = await ask('ann', 'https://github.com/ann/shot'); assert.match(r.said, /shape of a TV/); fs.writeFileSync(path.join(ROOT, 'docs/skins.json'), JSON.stringify(list().slice(1)));
 r = await ask('hertn', 'https://github.com/ann/village'); assert.match(r.out, /your own/); assert.equal(heard.length, 0);
 down = 500; r = await ask('ann', 'https://github.com/ann/village'); assert.notEqual(r.code, 0); assert.match(r.said, /my side/); r = await run('nightly'); assert.notEqual(r.code, 0); assert.equal(list().length, 2); down = false;
 

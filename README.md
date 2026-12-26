@@ -18,6 +18,8 @@ Every night the robot looks at all skins again. A changed skin is checked and up
 - No porn, no hate, nothing illegal. [GitHub's rules](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) apply to everything here.
 - At most 25 MB for a skin and 20 skins for an account.
 
+Put a `screenshot.jpg` next to `skin.json` and the library shows that: a real picture of your skin on a TV, 16:9, 960 to 1920 dots wide, at most 1 MB. It is not part of the download. Without it the robot draws the skin with made-up apps.
+
 Keywords are optional. The robot adds some itself, such as list, grid, video or pixel art. To change yours, edit your issue.
 
 Downloads are counted with [GoatCounter](https://www.goatcounter.com), without cookies or personal data.
