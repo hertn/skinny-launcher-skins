@@ -92,7 +92,8 @@ function drop(list, s) { list.splice(list.indexOf(s), 1); }
 
 export async function issue() {
   const { issue } = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8')), body = issue.body || '', at = `/repos/${HOME}/issues/${issue.number}`;
-  const answer = async (text, state, reason) => { await api(at + '/comments', { method: 'POST', body: JSON.stringify({ body: text }) }); await api(at, { method: 'PATCH', body: JSON.stringify({ state, state_reason: reason }) }); };
+  const quiet = issue.user.login.toLowerCase() === HOME.split('/')[0].toLowerCase();   // every answer is an email: the owner of the library reads the log instead
+  const answer = async (text, state, reason) => { if (quiet) return console.log(text); await api(at + '/comments', { method: 'POST', body: JSON.stringify({ body: text }) }); await api(at, { method: 'PATCH', body: JSON.stringify({ state, state_reason: reason }) }); };
   try {
     const link = readLink(/### Link to your skin\s+(\S+)/.exec(body)?.[1] || ''); if ((body.match(/- \[x\]/gi) || []).length < 3) refuse('Please tick all the boxes.');
     if (link.repo.split('/')[0].toLowerCase() !== issue.user.login.toLowerCase()) refuse('The repository has to be your own, on the account you are writing from.');
@@ -100,7 +101,7 @@ export async function issue() {
     // the name can differ from the link when a repository was moved to someone else
     if (owner !== issue.user.login.toLowerCase()) refuse('The repository has to be your own, on the account you are writing from.');
     if (!old && list.filter(s => s.repo.split('/')[0].toLowerCase() === owner).length >= EACH) refuse(`You have ${EACH} skins in the library already, and that is the most.`);
-    entry.keywords = readKeywords(body); put(list, entry, await draw(entry)); save(list);
+    entry.keywords = readKeywords(body); put(list, entry, await draw(entry)); save(list); if (quiet) return;
     fs.writeFileSync(path.join(ROOT, 'answer.json'), JSON.stringify({ at, text: `Your skin is in the library: https://hertn.github.io/skinny-launcher-skins/ (it can take a few minutes to show).\n\nWhen you change it, the library follows within a day. To take it out, delete the repository or make it private.` }));
   } catch (e) { if (!(e instanceof Refused)) { await answer('Something went wrong on my side, not with your skin. Edit this issue to try again.', 'open', null); throw e; } await answer(`${e.message}\n\nFix it, then edit this issue (any change will do) and I will look again.`, 'closed', 'not_planned'); }
 }
