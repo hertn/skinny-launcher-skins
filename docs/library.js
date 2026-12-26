@@ -21,6 +21,7 @@ async function download(s, button) {
   button.disabled = true; button.textContent = 'Getting it…'; $('note').textContent = '';
   try {
     const folder = s.name.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'skin', files = await Promise.all(s.files.map(async f => { const r = await fetch(base(s) + encodeURIComponent(f)); if (!r.ok) throw 0; return [folder + '/' + f, new Uint8Array(await r.arrayBuffer())]; }));
+    files.push([folder + '/library.json', new TextEncoder().encode(JSON.stringify({ skin: id(s) }))]);   // so the TV can tell when there is a newer one
     const u = URL.createObjectURL(zip(files)); new Image().src = 'https://hertn.goatcounter.com/count?e=true&p=' + encodeURIComponent('skin-download/' + id(s)) + '&t=' + encodeURIComponent(s.name) + '&rnd=' + Math.random();   // counts the download, without cookies
      make('a', { href: u, download: folder + '.zip' }).click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
   } catch { $('note').textContent = '"' + s.name + '" could not be downloaded. Its maker may have just taken it down.'; }
@@ -29,7 +30,7 @@ async function download(s, button) {
 function card(s) {
   const owner = s.repo.split('/')[0], get = make('button', { type: 'button', className: 'btn', textContent: 'Download' }); get.onclick = () => download(s, get);
   return make('li', {}, make('img', { src: 'previews/' + s.preview + '?' + s.sha.slice(0, 7), width: 960, height: 540, loading: 'lazy', alt: 'The skin ' + s.name + ' on a TV' }), make('div', { className: 'in' },
-    make('div', {}, make('h2', { textContent: s.name }), make('p', {}, 'by ', out(make('a', { href: 'https://github.com/' + s.repo + (s.path ? '/tree/' + s.sha + '/' + path(s.path) : ''), textContent: owner })), ' · ' + size(s.size) + (count[id(s)]?.[1] ? ' · ' + count[id(s)][1] + (count[id(s)][1] === 1 ? ' download' : ' downloads') : '')), make('p', { className: 'words', textContent: words(s).join(' · ') })),
+    make('div', {}, make('h2', { textContent: s.name }), make('p', {}, 'by ', out(make('a', { href: 'https://github.com/' + s.repo + (s.path ? '/tree/' + s.sha + '/' + path(s.path) : ''), textContent: owner })), (s.version ? ' · version ' + s.version : '') + ' · ' + size(s.size) + (count[id(s)]?.[1] ? ' · ' + count[id(s)][1] + (count[id(s)][1] === 1 ? ' download' : ' downloads') : '')), make('p', { className: 'words', textContent: words(s).join(' · ') })),
     make('div', { className: 'do' }, out(make('a', { className: 'btn primary', href: 'https://hertn.github.io/skinny-launcher/try.html?skin=' + encodeURIComponent(base(s)), textContent: 'Try it' })), get, out(make('a', { className: 'bad', href: ISSUES + '&title=' + encodeURIComponent('Report: ' + s.name) + '&skin=' + encodeURIComponent(s.repo + (s.path ? '/' + s.path : '')), textContent: 'Report' })))));
 }
 let all = [], count = {}; const on = new Set();

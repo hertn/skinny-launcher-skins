@@ -8,19 +8,23 @@ const frame = { 'x*': num(), 'y*': num(), 'width*': wide, corner: pos, border: C
 const overlay = { 'image*': F, x: num(), y: num() };
 const thing = { 'image*': F, frames: num(1, 100), fps: num(0, 60), at: 'places', depth: num(0, 4), speed: num(-2000, 2000), every: num(0, 3600), shown: num(0, 3600), start: num(0, 3600), wave: num(0, 500), waveSeconds: num(.1, 600) };
 export const SKIN = {
-  'name*': T, screen: one('16:9', '4:3'), font: FONT, uppercase: B, settingsName: T, clock: words, date: words, status: words, page: words,
+  'name*': T, version: T, screen: one('16:9', '4:3'), font: FONT, uppercase: B, settingsName: T, clock: words, date: words, status: words, page: words,
   shelf: { 'title*': words, about: words, width: num(100), posters: { 'x*': num(), 'bottom*': num(), 'height*': num(50, 900), gap: pos, corner: pos, headingSize: num(8, 200), color: C, font: FONT, selected: picked } },
   animations: { move: one('instant', 'smooth', 'bouncy', 'steps'), moveSpeed: speed, selected: one('none', 'pulse', 'glow', 'float', 'shake'), selectedSpeed: speed, open: one('none', 'fade', 'zoom', 'off'), openSpeed: speed, background: one('cut', 'fade', 'slide', 'static'), backgroundSpeed: speed },
-  decorations: list({ image: F, text: T, 'x*': num(), 'y*': num(), width: pos, height: pos, solid: num(0, 1), sharp: B, frames: num(1, 100), fps: num(.1, 30), wave: num(0, 500), waveSeconds: num(.2, 600), blink: num(0, 60), size, color: C, weight, font: FONT, align: one('left', 'center', 'right'), room: pos, front: B, on: one('home', 'settings', 'both') }),
+  decorations: list({ image: F, choices: list(F), text: T, 'x*': num(), 'y*': num(), width: pos, height: pos, solid: num(0, 1), sharp: B, frames: num(1, 100), fps: num(.1, 30), wave: num(0, 500), waveSeconds: num(.2, 600), blink: num(0, 60), size, color: C, weight, font: FONT, align: one('left', 'center', 'right'), room: pos, front: B, on: one('home', 'settings', 'both') }),
   icons: { any: F }, credits: { any: T },
   'apps*': { 'layout*': one('row', 'grid', 'list'), 'x*': num(), 'y*': num(), 'width*': wide, gap: pos, rowGap: pos, columns: num(1, 12), corner: pos, numbers: B, pages: num(0, 899), numberColor: C, rowHeight: pos, size, color: C, 'selected*': picked, pixels: num(0, 20), spread: B, overlay, selectedOverlay: overlay, shape: num(.5, 3),
     dock: { 'x*': num(), 'y*': num(), 'width*': wide, 'height*': wide, corner: pos, background: C, open: num(0, 1000), names: B, restOverlay: overlay, restSelectedOverlay: overlay }, font: FONT, name: { color: C, size: num(8, 200), show: one('selected', 'never'), font: FONT } },
-  picture: frame, settingsButton: { 'x*': num(), 'y*': num(), 'size*': num(20, 400), 'color*': C, background: C, 'selected*': picked, corner: pos, image: F, textSize: num(0, 200), font: FONT },
+  picture: frame, settingsButton: { 'x*': num(), 'y*': num(), 'size*': num(20, 400), 'color*': C, background: C, 'selected*': picked, corner: pos, image: F, textSize: num(0, 200), font: FONT, gap: pos, names: { 'size*': num(8, 200), color: C }, buttons: list({ 'does*': one('inputs', 'store', 'skins', 'light', 'settings'), image: F, color: C }) },
+  dark: 'dark',
   'menu*': { 'x*': num(), 'y*': num(), 'width*': wide, 'rowHeight*': wide, 'size*': size, 'color*': C, corner: pos, background: C, rowBackground: C, preview: frame, 'title*': words, 'selected*': picked, font: FONT }, 'options*': frame,
   'background*': { image: F, color: C, shade: num(0, 1), shadeLeft: num(0, 1), videos: list(F), onMove: one('wind'), scene: { width: num(16, 1920), height: num(16, 1080), step: num(0, 1000), snow: num(0, 10), things: list(thing) } },
   effects: { scanlines: num(0, 10), static: num(0, 16), fringe: num(0, 10), roundScreen: num(0, 200), squiggle: B, glass: B, smooth: B }, sounds: { forward: F, back: F, open: F },
 };
 export const NAME = /^[A-Za-z0-9 _-][A-Za-z0-9 ._-]*$/;
+
+/** The skin with [change] put over it, block by block. A list is replaced as a whole. */
+const isBlock = v => v && typeof v === 'object' && !Array.isArray(v), over = (base, change) => { const r = { ...base }; for (const k of Object.keys(change)) if (k !== '__proto__') r[k] = isBlock(change[k]) && isBlock(base[k]) ? over(base[k], change[k]) : change[k]; return r; };
 
 /** Checks a skin and gives the files it uses. Throws an Error that its maker can act on. */
 export function checkSkin(text) {
@@ -32,6 +36,7 @@ export function checkSkin(text) {
     else if (rule === B) { if (typeof v !== 'boolean') fail(path, 'must be true or false'); }
     else if (rule === C) { if (!/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)) fail(path, 'must be a colour like #ffe94a or #ffe94acc'); }
     else if (rule === F) file(path, v); else if (rule === FONT) { if (v !== 'sans') file(path, v); }
+    else if (rule === 'dark') { if (!v || typeof v !== 'object' || Array.isArray(v)) fail(path, 'must be a block in { }'); }
     else if (rule === 'places') { if (!Array.isArray(v) || v.some(p => !Array.isArray(p) || p.length !== 2 || p.some(n => typeof n !== 'number'))) fail(path, 'must be a list of places like [[10, 20], [30, 40]]'); }
     else if (rule.num) { if (typeof v !== 'number') fail(path, 'must be a number'); if (v < rule.num[0] || v > rule.num[1]) fail(path, `must be between ${rule.num[0]} and ${rule.num[1]}`); }
     else if (rule.of) { if (!rule.of.includes(v)) fail(path, 'must be one of: ' + rule.of.join(', ')); }
@@ -44,8 +49,12 @@ export function checkSkin(text) {
     for (const [k, x] of Object.entries(v)) { const at = (path ? path + '.' : '') + k, rule = rules.any || (Object.hasOwn(rules, k) ? rules[k] : Object.hasOwn(rules, k + '*') ? rules[k + '*'] : null); if (!rule) fail(at.slice(0, 80), 'is not something a skin can set'); if (x !== null) check(at, x, rule); }
   };
   block('', skin, SKIN);
+  if (skin.dark) { const { dark, ...light } = skin; try { block('', over(light, dark), { ...SKIN, dark: null }); } catch (e) { throw Error('In "dark": ' + e.message); } }
+  if (skin.version && !/^\d{1,6}(\.\d{1,6}){0,3}$/.test(skin.version)) fail('version', 'must be a number like "1.0" or "1.2.3"');
   if (!skin.name.trim() || skin.name.length > 40) fail('name', 'must be 1 to 40 letters');
-  for (const d of skin.decorations || []) if (!d.image === !d.text) throw Error('each of the "decorations" needs an "image" or a "text", and not both');
+  for (const s of [skin, skin.dark || {}]) if (s.settingsButton?.buttons?.length && !s.settingsButton.buttons.some(b => b.does === 'settings')) throw Error('"settingsButton.buttons" needs one that does "settings"');
+  for (const d of [...skin.decorations || [], ...skin.dark?.decorations || []]) if (!d.image === !d.text) throw Error('each of the "decorations" needs an "image" or a "text", and not both');
+  for (const d of [...skin.decorations || [], ...skin.dark?.decorations || []]) if (d.choices?.length && (!d.choices.includes(d.image) || d.choices.length > 12)) throw Error('"choices" can have up to 12 pictures, and "image" must be one of them');
   if (skin.apps.layout === 'list' && (skin.apps.rowHeight == null || skin.apps.size == null)) throw Error('a list needs "apps.rowHeight" and "apps.size"');
   return { skin, files };
 }

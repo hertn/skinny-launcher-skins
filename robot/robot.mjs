@@ -47,7 +47,7 @@ const isBlocked = (repo, list = blocked()) => list.includes(repo.toLowerCase()) 
 export async function inspect({ repo, branch, path: folder }, known) {
   const about = await api('/repos/' + repo); if (about.private) throw new Gone('That repository is not public.');
   const real = about.full_name, on = branch || about.default_branch; if (isBlocked(real)) refuse('This skin or account is not allowed in the library.');
-  const commit = await api(`/repos/${real}/commits/${encodeURIComponent(on)}`); if (known?.traits && known.sha === commit.sha) return known;
+  const commit = await api(`/repos/${real}/commits/${encodeURIComponent(on)}`); if (known?.traits && known.version != null && known.sha === commit.sha) return known;
   const top = await api(`/repos/${real}/git/trees/${commit.sha}${folder ? '?recursive=1' : ''}`), lead = folder ? folder + '/' : '';
   const inside = top.tree.filter(t => t.path.startsWith(lead) && !t.path.slice(lead.length).includes('/')).map(t => ({ ...t, name: t.path.slice(lead.length) }));
   if (!inside.some(t => t.name === 'skin.json' && t.type === 'blob')) throw new Gone(top.truncated ? 'That repository is too big to look through. Put the skin in one of its own.' : `There is no \`skin.json\` ${folder ? 'in that folder' : 'at the top of that repository. If the skin is in a folder, open the folder on GitHub and copy that address'}.`);
@@ -63,7 +63,7 @@ export async function inspect({ repo, branch, path: folder }, known) {
   if (names.length > FILES) refuse(`The skin has more than ${FILES} files.`);
   if (names.reduce((n, f) => n + (inside.find(t => t.name === f)?.size || 0), 0) > MOST) refuse('The skin is bigger than 25 MB.');
   let size = text.length; for (const f of names.slice(1)) { const b = await get(f); size += b.length; const wanted = found.files.get(f), is = kind(b); if (wanted ? is !== wanted : b.includes(0)) refuse(wanted ? `"${f}" should be a ${wanted}, but it is ${is === 'unknown' ? 'something else' : 'a ' + is}.` : `"${f}" is not a text file.`); }
-  return Object.assign(entry, { name: found.skin.name.trim(), files: names, size, traits: traits(found.skin) });
+  return Object.assign(entry, { name: found.skin.name.trim(), version: found.skin.version || '', files: names, size, traits: traits(found.skin) });
 }
 
 /** The preview: the skin drawn by the same code as the try-on page. A picture or font that does not open is found here. */

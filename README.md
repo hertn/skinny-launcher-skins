@@ -10,7 +10,7 @@ Skins people made for [Skinny Launcher](https://github.com/hertn/skinny-launcher
 2. Fill in [Add a skin](../../issues/new?template=add-skin.yml) with the link.
 3. A robot answers, usually within a few minutes: the skin is listed, or you read what to fix.
 
-Every night the robot looks at all skins again. A changed skin is checked and updated. If the new version has a mistake, the old one stays. A deleted or private repository is taken out, so that is also how you remove your skin.
+Every night the robot looks at all skins again. A changed skin is checked and updated. If the new version has a mistake, the old one stays. From Skinny Launcher 1.0.1 a TV that got the skin here shows "Update available" in Settings, but only when you raise `version` in `skin.json`. You do not need to fill in the form again. A deleted or private repository is taken out, so that is also how you remove your skin.
 
 ## Rules
 
