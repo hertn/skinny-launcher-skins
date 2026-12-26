@@ -1,2 +1,3 @@
 [
+  {"repo":"hertn/skinny-launcher","branch":"main","path":"examples/Teletext","sha":"99489074a0fa964c196d4a6448999992a90026c8","name":"Teletext","files":["skin.json","bedstead.otf","page.png","sun.png","gear.png","CREDITS.txt"],"size":221551,"preview":"hertn-skinny-launcher-examples-teletext.jpg","added":"2026-12-26","updated":"2026-12-26"}
 ]
