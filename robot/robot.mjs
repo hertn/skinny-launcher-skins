@@ -4,15 +4,23 @@ import fs from 'fs'; import path from 'path'; import http from 'http'; import os
 import { checkSkin, kind, NAME } from './schema.mjs';
 
 const env = process.env, API = env.API || 'https://api.github.com', RAW = env.RAW || 'https://raw.githubusercontent.com', ROOT = env.ROOT || path.join(import.meta.dirname, '..'), HOME = env.GITHUB_REPOSITORY || 'hertn/skinny-launcher-skins';
-const COUNTER = env.COUNTER || 'https://hertn.goatcounter.com', MOST = 25 << 20, FILES = 200, EACH = 20, LIST = path.join(ROOT, 'docs/skins.json');
+const PAUSE = Number(env.PAUSE || 3000), COUNTER = env.COUNTER || 'https://hertn.goatcounter.com', MOST = 25 << 20, FILES = 200, EACH = 20, LIST = path.join(ROOT, 'docs/skins.json');
 const nap = ms => new Promise(r => setTimeout(r, ms));
 /** The maker's mistake, with an answer for them. Any other error is ours or GitHub's and changes nothing. */
 class Refused extends Error {}
 class Gone extends Refused {}
 const refuse = why => { throw new Refused(why); };
 
+/** Reads something. GitHub is sometimes busy for a moment, so it is asked up to 4 times. */
+async function read(url, options = {}, seconds = 30) {
+  for (let n = 1; ; n++) {
+    let r, wrong; try { r = await fetch(url, { ...options, signal: AbortSignal.timeout(seconds * 1000) }); if (r.status < 500 && r.status !== 429) return r; } catch (e) { wrong = e; }
+    if (n === 4) { if (wrong) throw wrong; return r; } await nap(n * PAUSE);
+  }
+}
 async function api(where, options = {}) {
-  const r = await fetch(API + where, { ...options, headers: { accept: 'application/vnd.github+json', authorization: 'Bearer ' + env.GITHUB_TOKEN, 'user-agent': 'skin-library' }, signal: AbortSignal.timeout(30000) });
+  const ask = options.method ? (u, o) => fetch(u, { ...o, signal: AbortSignal.timeout(30000) }) : read;   // a comment must not be written twice
+  const r = await ask(API + where, { ...options, headers: { accept: 'application/vnd.github+json', authorization: 'Bearer ' + env.GITHUB_TOKEN, 'user-agent': 'skin-library' } });
   if (r.status === 404 || r.status === 451 || r.status === 409) throw new Gone('I cannot find that repository. It has to be public and not empty.');
   if (!r.ok) throw Error(`GitHub answered ${r.status} for ${where}`); return r.status === 204 ? null : r.json();
 }
@@ -46,7 +54,7 @@ export async function inspect({ repo, branch, path: folder }, known) {
   const entry = { repo: real, branch, path: folder, sha: commit.sha };
   const get = async name => {
     const t = inside.find(x => x.name === name); if (!t) refuse(`The file "${name}" is not in the skin.`); if (t.type !== 'blob' || t.mode === '120000') refuse(`"${name}" is not a normal file.`);
-    if (t.size > MOST) refuse('The skin is bigger than 25 MB.'); const r = await fetch(base(entry) + encodeURIComponent(name), { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw Error(`GitHub answered ${r.status} for a file`); return Buffer.from(await r.arrayBuffer());
+    if (t.size > MOST) refuse('The skin is bigger than 25 MB.'); const r = await read(base(entry) + encodeURIComponent(name), {}, 60); if (!r.ok) throw Error(`GitHub answered ${r.status} for a file`); return Buffer.from(await r.arrayBuffer());
   };
   const text = await get('skin.json'); if (text.length > 200000) refuse('`skin.json` is too long.');
   let found; try { found = checkSkin(text.toString('utf8')); } catch (e) { refuse(e.message + '.'); }
