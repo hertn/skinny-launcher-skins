@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skin library for Skinny Launcher, the Android TV launcher with real skins</title>
+<meta name="description" content="Free skins for Skinny Launcher, the Android TV launcher with real skins. Try them in your browser, download them, or add your own.">
+<link rel="canonical" href="https://hertn.github.io/skinny-launcher-skins/">
+<meta name="theme-color" content="#0c0e1c">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skin library for Skinny Launcher">
+<meta property="og:description" content="Free skins for Skinny Launcher, the Android TV launcher with real skins. Try them in your browser, download them, or add your own.">
+<meta property="og:url" content="https://hertn.github.io/skinny-launcher-skins/">
+<meta property="og:image" content="https://hertn.github.io/skinny-launcher/banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<style>
+:root{
+  --bg:#0c0e1c; --surface:#151930; --surface-2:#1f2547; --line:#2a3156;
+  --text:#f2f3fa; --text-2:#b3b8d4; --text-3:#8d93b5;
+  --accent:#2a38e8; --accent-2:#ffe94a; --on-accent:#fff; --r:14px;
+  --btn:#2a38e8; --fill:rgba(120,120,128,.24); --fill-2:rgba(120,120,128,.36);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{text-align:center;padding-top:72px;padding-bottom:40px}
+.hero img.icon{width:min(420px,86vw);height:auto;border-radius:24px}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.08;margin:18px 0 8px;letter-spacing:-.02em}
+h1 span{color:var(--accent-2)}
+.tag{color:var(--text-2);margin:0 0 18px;font-size:1.2rem}
+.lede{max-width:640px;margin:0 auto 28px;font-size:1.1rem}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:1rem;background:var(--fill);color:var(--text);transition:transform .12s,opacity .12s,background-color .12s}
+.btn:hover{background:var(--fill-2)}
+.btn.primary{background:var(--btn);color:#fff}
+.btn.primary:hover{opacity:.9}
+.btn:active{transform:scale(.97);opacity:.8}
+.btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
+.note{color:var(--text-3);font-size:.9rem;margin-top:14px}
+figure{margin:0}
+.shot img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--line)}
+figcaption{color:var(--text-2);font-size:.9rem;margin-top:8px}
+section{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--line)}
+h2{font-size:1.8rem;margin:0 0 20px;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:0 0 6px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card p{margin:0;color:var(--text-2)}
+.shots2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ol.steps{padding-left:1.2em}
+ol.steps li{margin-bottom:10px}
+code{background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:.9em}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--text-3);font-size:.9rem;text-align:center}
+
+.hub{padding-top:16px}
+.hub a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--fill);text-decoration:none;font-weight:600;font-size:.95rem;color:var(--text-2)}
+.hub a:hover{background:var(--fill-2);color:var(--text)}
+.hub a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+header.hero{padding-top:40px}
+.feat{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
+.feat .card{display:flex;flex-direction:column;gap:6px}
+.ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent-2);margin-bottom:6px}
+.ic svg{width:22px;height:22px}
+
+
+
+.hub{display:flex;flex-wrap:wrap;gap:8px}
+
+header.hero{padding-bottom:28px}
+section.wrap{padding-top:44px;padding-bottom:44px}
+footer.wrap{padding-top:28px;padding-bottom:44px}
+.find{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 22px;width:min(420px,100%);display:block;margin:0 auto 28px}
+.find:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+#list{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));list-style:none;margin:0;padding:0}
+#list li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+#list img{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#000}
+#list .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+#list h2{font-size:1.15rem;margin:0;overflow-wrap:anywhere}
+#list p{margin:0;color:var(--text-2);font-size:.92rem;overflow-wrap:anywhere}
+#list .do{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+#list .btn{padding:0 16px;font-size:.92rem;border:0;font-family:inherit;cursor:pointer}
+#list .bad{color:var(--text-3);font-size:.85rem;align-self:center;margin-left:auto}
+#note{text-align:center;color:var(--text-2);min-height:1.6em}
+</style>
+</head>
+<body>
+<nav class="hub wrap" aria-label="More by hertn"><a href="https://hertn.github.io/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg> All projects by hertn</a> <a href="https://hertn.github.io/skinny-launcher/" target="_blank" rel="noopener">About Skinny Launcher</a></nav>
+<main>
+  <header class="hero wrap">
+    <h1>Skin <span>library</span></h1>
+    <p class="lede">Skins people made for Skinny Launcher, the Android TV launcher with real skins. Try one here, download it, and drop it on your TV's page.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/hertn/skinny-launcher-skins/issues/new?template=add-skin.yml" target="_blank" rel="noopener">Add your skin</a>
+      <a class="btn" href="https://github.com/hertn/skinny-launcher/blob/main/SKINS.md" target="_blank" rel="noopener">How to make one</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <input class="find" id="find" type="search" placeholder="Search skins" aria-label="Search skins" hidden>
+    <p id="note" role="status">Loading…</p>
+    <ul id="list"></ul>
+  </div>
+  <section class="wrap" aria-labelledby="how" style="margin-top:56px">
+    <h2 id="how">Put a skin on your TV</h2>
+    <ol class="steps"><li>Download the skin here. It is a .zip, and it can stay one.</li><li>On the TV open Settings in the launcher, then <strong>Add skins and videos</strong>.</li><li>Open the address it shows, or scan the code, and send the .zip.</li></ol>
+    <h2 id="add" style="margin-top:40px">Add your own</h2>
+    <ol class="steps"><li>Put your skin in a public GitHub repository of your own.</li><li>Press <strong>Add your skin</strong> and paste the link. You need a free GitHub account.</li><li>A robot checks it, draws the picture and lists it, or tells you what to fix. When you change the skin, the library follows within a day.</li></ol>
+    <p>A skin holds settings, pictures, fonts, sounds and videos, and no code. The robot refuses everything else. It cannot judge taste or copyright, so please <a href="https://github.com/hertn/skinny-launcher-skins/issues/new?template=report.yml" target="_blank" rel="noopener">report</a> what should not be here.</p>
+  </section>
+</main>
+<footer class="wrap">Made by <a href="https://github.com/hertn" target="_blank" rel="noopener">hertn</a> with Claude. Each skin belongs to its maker. <a href="https://github.com/hertn/skinny-launcher-skins" target="_blank" rel="noopener">How the library works</a>.</footer>
+<script src="library.js"></script>
+</body>
+</html>

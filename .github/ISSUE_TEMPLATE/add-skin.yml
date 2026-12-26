@@ -1,0 +1,24 @@
+name: Add a skin
+description: Put your skin in the library. A robot checks it and lists it, usually within a few minutes.
+title: "Add a skin"
+labels: ["add-skin"]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to your skin
+      description: Your own public GitHub repository with the skin.json in it, or the address of a folder in it.
+      placeholder: https://github.com/you/your-skin
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: I made this skin, and I may share every picture, font, sound and video in it. Work by others is named in its credits.
+          required: true
+        - label: There is no porn, hate or anything illegal in it. GitHub does not allow that here.
+          required: true
+        - label: It may be shown in the library, with a picture of it, until I take it out.
+          required: true
