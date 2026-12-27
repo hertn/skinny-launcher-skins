@@ -23,7 +23,7 @@ export const SKIN = {
   dark: 'dark',
   'menu*': { 'x*': num(), 'y*': num(), 'width*': wide, 'rowHeight*': wide, 'size*': size, 'color*': C, corner: pos, background: C, rowBackground: C, preview: frame, 'title*': words, 'selected*': picked, font: FONT }, 'options*': frame,
   'background*': { image: F, color: C, shade: num(0, 1), shadeLeft: num(0, 1), videos: list(F), onMove: one('wind'), scene: { width: num(16, 1920), height: num(16, 1080), step: num(0, 1000), snow: num(0, 10), things: list(thing) } },
-  effects: { scanlines: num(0, 10), static: num(0, 16), fringe: num(0, 10), roundScreen: num(0, 200), squiggle: B, glass: B, smooth: B }, sounds: { forward: F, back: F, open: F },
+  effects: { scanlines: num(0, 10), static: num(0, 16), fringe: num(0, 10), roundScreen: num(0, 200), squiggle: B, glass: B, smooth: B }, sounds: { forward: F, back: F, open: F, close: F },
 };
 export const NAME = /^[A-Za-z0-9 _-][A-Za-z0-9 ._-]*$/;
 
